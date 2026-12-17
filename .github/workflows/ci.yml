@@ -1,7 +1,12 @@
 name: ci
-on: [pull_request, push]
+on:
+  pull_request:
+  push:
+    branches: [main]
+
 jobs:
   test:
+    name: lint, unit tests, offline evals
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -10,6 +15,11 @@ jobs:
           python-version: "3.11"
           cache: pip
       - run: pip install -e ".[dev]"
-      - run: ruff check .
-      - run: pytest -q
-      # Evals call the API and cost money: run them manually or on a schedule with a repo secret.
+      - name: Lint
+        run: ruff check .
+      - name: Unit, guardrail red-team, agent-loop (mocked) and MCP tests
+        run: pytest -q
+      - name: Offline evals (reference SQL + retrieval recall, no API calls)
+        run: python -m evals.run_evals --offline
+      # The full agent eval calls the Claude API and costs money:
+      # run `python -m evals.run_evals --agent` locally or via workflow_dispatch with an ANTHROPIC_API_KEY secret.

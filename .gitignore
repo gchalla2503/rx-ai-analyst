@@ -5,3 +5,4 @@ __pycache__/
 index/
 query_log*.jsonl
 *.egg-info/
+evals/results/

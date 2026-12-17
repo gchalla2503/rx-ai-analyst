@@ -1,0 +1,374 @@
+{
+  "tables": [
+    {
+      "name": "dim_drug",
+      "schema": "gold",
+      "description": "Drugs as reported in Part D (generic + brand), with openFDA pharmacologic class.",
+      "columns": [
+        {
+          "name": "drug_key",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "generic_name",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "brand_name",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "is_generic",
+          "type": "BOOLEAN",
+          "description": ""
+        },
+        {
+          "name": "pharm_class",
+          "type": "VARCHAR",
+          "description": "openFDA established pharmacologic class(es), or 'Unknown' when no NDC match."
+        },
+        {
+          "name": "labeler_name",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "ndc_product_count",
+          "type": "BIGINT",
+          "description": ""
+        }
+      ],
+      "upstream": [
+        "slv_drugs"
+      ],
+      "tests": [
+        "not_null(drug_key)",
+        "relationships(drug_key)",
+        "unique(drug_key)"
+      ]
+    },
+    {
+      "name": "dim_prescriber",
+      "schema": "gold",
+      "description": "SCD Type 2 prescriber dimension from NPPES. Filter is_current = true for today's attributes.",
+      "columns": [
+        {
+          "name": "prescriber_sk",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "npi",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "provider_name",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "credential",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "primary_taxonomy_code",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "practice_city",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "practice_state",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "practice_zip",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "is_deactivated",
+          "type": "BOOLEAN",
+          "description": ""
+        },
+        {
+          "name": "valid_from",
+          "type": "TIMESTAMP",
+          "description": ""
+        },
+        {
+          "name": "valid_to",
+          "type": "TIMESTAMP",
+          "description": ""
+        },
+        {
+          "name": "is_current",
+          "type": "BOOLEAN",
+          "description": "True for the latest version of each NPI."
+        }
+      ],
+      "upstream": [
+        "snap_prescriber"
+      ],
+      "tests": [
+        "not_null(prescriber_sk)",
+        "relationships(npi)",
+        "unique(prescriber_sk)",
+        "unique_combination_of_columns"
+      ]
+    },
+    {
+      "name": "fct_prescriptions",
+      "schema": "gold",
+      "description": "Medicare Part D prescriptions, one row per prescriber (NPI) x drug x data year.",
+      "columns": [
+        {
+          "name": "npi",
+          "type": "VARCHAR",
+          "description": "National Provider Identifier of the prescriber."
+        },
+        {
+          "name": "drug_key",
+          "type": "VARCHAR",
+          "description": "Surrogate key of the drug (generic + brand name)."
+        },
+        {
+          "name": "data_year",
+          "type": "INTEGER",
+          "description": "Part D data year (calendar year of the claims)."
+        },
+        {
+          "name": "prescriber_type",
+          "type": "VARCHAR",
+          "description": "Prescriber specialty as reported by CMS for that data year."
+        },
+        {
+          "name": "prescriber_state",
+          "type": "VARCHAR",
+          "description": "Two-letter state of the prescriber for that data year."
+        },
+        {
+          "name": "is_generic",
+          "type": "BOOLEAN",
+          "description": "True when the claim is for a generic product."
+        },
+        {
+          "name": "total_claims",
+          "type": "INTEGER",
+          "description": "Number of Medicare Part D claims, including refills."
+        },
+        {
+          "name": "total_30day_fills",
+          "type": "DECIMAL(18,2)",
+          "description": ""
+        },
+        {
+          "name": "total_day_supply",
+          "type": "INTEGER",
+          "description": ""
+        },
+        {
+          "name": "total_drug_cost",
+          "type": "DECIMAL(18,2)",
+          "description": "Aggregate drug cost paid for all claims, in USD."
+        },
+        {
+          "name": "total_beneficiaries",
+          "type": "INTEGER",
+          "description": "Distinct Medicare beneficiaries. Null when suppressed by CMS (<11)."
+        },
+        {
+          "name": "cost_per_claim",
+          "type": "DOUBLE",
+          "description": "total_drug_cost / total_claims."
+        }
+      ],
+      "upstream": [
+        "slv_prescriptions",
+        "dim_drug"
+      ],
+      "tests": [
+        "assert_fact_cost_matches_silver",
+        "not_null(npi)",
+        "relationships(drug_key)",
+        "relationships(npi)",
+        "unique_combination_of_columns"
+      ]
+    },
+    {
+      "name": "mart_brand_generic_opportunity",
+      "schema": "gold",
+      "description": "Estimated savings if brand claims were filled at the generic cost per claim, per molecule and year.",
+      "columns": [
+        {
+          "name": "data_year",
+          "type": "INTEGER",
+          "description": ""
+        },
+        {
+          "name": "generic_name",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "brand_claims",
+          "type": "HUGEINT",
+          "description": ""
+        },
+        {
+          "name": "brand_cost",
+          "type": "DECIMAL(38,2)",
+          "description": ""
+        },
+        {
+          "name": "generic_claims",
+          "type": "HUGEINT",
+          "description": ""
+        },
+        {
+          "name": "generic_cost",
+          "type": "DECIMAL(38,2)",
+          "description": ""
+        },
+        {
+          "name": "brand_cost_per_claim",
+          "type": "DOUBLE",
+          "description": ""
+        },
+        {
+          "name": "generic_cost_per_claim",
+          "type": "DOUBLE",
+          "description": ""
+        },
+        {
+          "name": "estimated_savings",
+          "type": "DOUBLE",
+          "description": ""
+        },
+        {
+          "name": "brand_share_of_claims",
+          "type": "DOUBLE",
+          "description": ""
+        }
+      ],
+      "upstream": [
+        "fct_prescriptions",
+        "dim_drug"
+      ],
+      "tests": [
+        "accepted_range(estimated_savings)"
+      ]
+    },
+    {
+      "name": "mart_spend_by_specialty",
+      "schema": "gold",
+      "description": "Spend, claims and generic dispensing rate by specialty, state and year.",
+      "columns": [
+        {
+          "name": "data_year",
+          "type": "INTEGER",
+          "description": ""
+        },
+        {
+          "name": "prescriber_type",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "prescriber_state",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "prescribers",
+          "type": "BIGINT",
+          "description": ""
+        },
+        {
+          "name": "total_claims",
+          "type": "HUGEINT",
+          "description": ""
+        },
+        {
+          "name": "total_drug_cost",
+          "type": "DECIMAL(38,2)",
+          "description": ""
+        },
+        {
+          "name": "cost_per_prescriber",
+          "type": "DOUBLE",
+          "description": ""
+        },
+        {
+          "name": "generic_claim_rate",
+          "type": "DOUBLE",
+          "description": ""
+        }
+      ],
+      "upstream": [
+        "fct_prescriptions"
+      ],
+      "tests": [
+        "accepted_range(generic_claim_rate)"
+      ]
+    },
+    {
+      "name": "mart_yoy_drug_trend",
+      "schema": "gold",
+      "description": "Year-over-year cost change per molecule.",
+      "columns": [
+        {
+          "name": "generic_name",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "pharm_class",
+          "type": "VARCHAR",
+          "description": ""
+        },
+        {
+          "name": "data_year",
+          "type": "INTEGER",
+          "description": ""
+        },
+        {
+          "name": "total_claims",
+          "type": "HUGEINT",
+          "description": ""
+        },
+        {
+          "name": "total_drug_cost",
+          "type": "DECIMAL(38,2)",
+          "description": ""
+        },
+        {
+          "name": "prior_year_drug_cost",
+          "type": "DECIMAL(38,2)",
+          "description": ""
+        },
+        {
+          "name": "yoy_cost_change_pct",
+          "type": "DOUBLE",
+          "description": ""
+        }
+      ],
+      "upstream": [
+        "fct_prescriptions",
+        "dim_drug"
+      ],
+      "tests": [
+        "unique_combination_of_columns"
+      ]
+    }
+  ]
+}

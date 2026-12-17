@@ -1,0 +1,26 @@
+[project]
+name = "rx-analyst"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+  "anthropic",
+  "mcp",
+  "sqlglot>=25",
+  "duckdb>=1.0",
+  "snowflake-connector-python>=3.10",
+  "faiss-cpu",
+  "sentence-transformers",
+  "streamlit",
+  "python-dotenv",
+  "pyyaml",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

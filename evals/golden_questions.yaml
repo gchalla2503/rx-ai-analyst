@@ -1,0 +1,10 @@
+# Each item: a question and reference SQL. Result sets are compared (order-insensitive unless ordered).
+- id: q001
+  question: Which 5 generic drugs had the highest total drug cost in 2023?
+  reference_sql: |
+    select d.generic_name, sum(f.total_drug_cost) as cost
+    from gold.fct_prescriptions f join gold.dim_drug d using (drug_key)
+    where f.data_year = 2023
+    group by 1 order by 2 desc limit 5
+  ordered: true
+# TODO: add 30-50 questions across difficulty levels (single table, joins, SCD2 as-of, YoY, ratios)

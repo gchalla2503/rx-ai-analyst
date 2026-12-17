@@ -7,15 +7,14 @@ dependencies = [
   "mcp",
   "sqlglot>=25",
   "duckdb>=1.0",
-  "snowflake-connector-python>=3.10",
-  "faiss-cpu",
-  "sentence-transformers",
-  "streamlit",
   "python-dotenv",
   "pyyaml",
 ]
 
 [project.optional-dependencies]
+rag = ["faiss-cpu", "sentence-transformers"]
+ui = ["streamlit"]
+snowflake = ["snowflake-connector-python>=3.10"]
 dev = ["pytest", "ruff"]
 
 [build-system]

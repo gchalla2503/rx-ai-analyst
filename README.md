@@ -37,7 +37,7 @@ Python · Anthropic Python SDK (Claude) · FAISS + sentence-transformers · sqlg
 
 ## Quickstart
 ```bash
-pip install -e ".[dev]"
+pip install -e ".[rag,ui,dev]"      # add ,snowflake to query Snowflake
 cp .env.example .env              # add ANTHROPIC_API_KEY (or run `ant auth login`)
 python -m rx_analyst.index_metadata --manifest ../rx-lakehouse/dbt/rx_lakehouse/target
 streamlit run src/rx_analyst/app.py

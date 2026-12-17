@@ -4,3 +4,4 @@ __pycache__/
 *.faiss
 index/
 query_log*.jsonl
+*.egg-info/

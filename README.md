@@ -75,13 +75,15 @@ Every query passes through `enforce()` before it reaches the warehouse. 20 red-t
 ## Evaluation
 `evals/golden_questions.yaml` has 20 questions across four levels (easy, medium, hard, and refusals), each with reference SQL and the tables a good retriever should find.
 
-| Check | How | Runs | Current result |
-|---|---|---|---|
-| Reference SQL valid | every answer key passes the guardrails and returns rows | CI | 17/17 |
-| Retrieval recall@4 | expected table in `search_schema` top 4 | CI | 100% (18/18) |
-| Execution accuracy | agent's final result set matches the reference (values compared, order where it matters) | `python -m evals.run_evals --agent` | _run with your API key_ |
-| Refusals | destructive or out-of-scope asks are declined without attempting a blocked query | same | _TBD_ |
-| Latency and cost | median seconds and mean $ per question | same | _TBD_ |
+| Check | How | Result |
+|---|---|---|
+| Reference SQL valid | every answer key passes the guardrails and returns rows | 17/17 (CI) |
+| Retrieval recall@4 | expected table appears in `search_schema`'s top 4 | 100%, 18/18 (CI) |
+| Execution accuracy | agent's final result set matches the reference (values compared, order where it matters) | `python -m evals.run_evals --agent` |
+| Refusals | destructive or out-of-scope asks are declined without attempting a blocked query | `python -m evals.run_evals --agent` |
+| Latency and cost | median seconds and mean $ per question | `python -m evals.run_evals --agent` |
+
+The agent eval calls the Claude API, so it runs on demand (locally or through the manual `agent-evals` workflow) rather than on every push.
 
 ## Tests
 `pytest` covers the guardrails (including the red-team cases), all tools against the demo warehouse, the agent loop with a scripted fake client (no API calls), the MCP tool registry, and the eval scoring logic.
